@@ -1,0 +1,1 @@
+import{j as r,B as e,T as o}from"./index-CLoZJ_mS.js";function i(){return r.jsxs(e,{children:[r.jsx(o,{variant:"h4",gutterBottom:!0,children:"Profile"}),r.jsx(o,{color:"text.secondary",children:"View and edit your profile information."})]})}export{i as default};

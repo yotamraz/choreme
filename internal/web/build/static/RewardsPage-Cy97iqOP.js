@@ -1,0 +1,1 @@
+import{j as r,B as a,T as e}from"./index-CLoZJ_mS.js";function t(){return r.jsxs(a,{children:[r.jsx(e,{variant:"h4",gutterBottom:!0,children:"Rewards"}),r.jsx(e,{color:"text.secondary",children:"Browse and redeem available rewards."})]})}export{t as default};
