@@ -116,7 +116,7 @@ describe('Auth Flow Integration', () => {
 
       mockFetch.mockImplementation((url: string) => {
         if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
-        return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) });
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) } as Response);
       });
 
       const user = userEvent.setup();
@@ -151,7 +151,7 @@ describe('Auth Flow Integration', () => {
 
       mockFetch.mockImplementation((url: string) => {
         if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
-        return Promise.resolve({ ok: true, status: 200, json: async () => testUser });
+        return Promise.resolve({ ok: true, status: 200, json: async () => testUser } as Response);
       });
 
       const user = userEvent.setup();

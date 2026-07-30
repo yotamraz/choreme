@@ -137,7 +137,7 @@ describe('LoginPage', () => {
     const testUser = createTestUser();
     mockFetch.mockImplementation((url: string) => {
       if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
-      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) });
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) } as Response);
     });
 
     const user = userEvent.setup();
@@ -167,7 +167,7 @@ describe('LoginPage', () => {
     const testUser = createTestUser();
     mockFetch.mockImplementation((url: string) => {
       if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
-      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) });
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) } as Response);
     });
 
     const user = userEvent.setup();
@@ -186,7 +186,7 @@ describe('LoginPage', () => {
     const testUser = createTestUser();
     mockFetch.mockImplementation((url: string) => {
       if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
-      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) });
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) } as Response);
     });
 
     const user = userEvent.setup();
@@ -204,7 +204,7 @@ describe('LoginPage', () => {
   it('displays API error messages', async () => {
     mockFetch.mockImplementation((url: string) => {
       if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
-      return Promise.resolve({ ok: false, status: 401, json: async () => ({ error: 'Invalid credentials' }) });
+      return Promise.resolve({ ok: false, status: 401, json: async () => ({ error: 'Invalid credentials' }) } as Response);
     });
 
     // The fetchClient redirects on 401 and throws. We need to prevent the
@@ -232,9 +232,9 @@ describe('LoginPage', () => {
   it('shows loading state during submission', async () => {
     let resolveFetch!: (value: unknown) => void;
     const pendingPromise = new Promise((resolve) => { resolveFetch = resolve; });
-    mockFetch.mockImplementation((url: string) => {
+    mockFetch.mockImplementation((url: string): Promise<Response> => {
       if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
-      return pendingPromise;
+      return pendingPromise as Promise<Response>;
     });
 
     const user = userEvent.setup();
