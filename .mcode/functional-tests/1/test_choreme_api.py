@@ -215,8 +215,8 @@ class TestProtectedEndpoints:
         body = resp.json()
         # Could be wrapped or raw list
         users = body if isinstance(body, list) else extract_data(body)
-        if isinstance(users, list):
-            assert len(users) > 0
+        assert isinstance(users, list), f"Expected list of users, got {type(users).__name__}"
+        assert len(users) > 0, "User list should not be empty"
 
 
 # ---------------------------------------------------------------------------
@@ -234,10 +234,10 @@ class TestSPAServing:
         assert "root" in resp.text
 
     def test_spa_fallback_serves_html_content(self):
-        """SPA fallback routes serve index.html content (status may be 404 due to NoRoute handler)."""
+        """SPA fallback routes serve index.html content with 200 status."""
         for route in ["/login", "/dashboard", "/register", "/some/unknown/route"]:
             resp = requests.get(f"{BASE_URL}{route}", timeout=10)
+            assert resp.status_code == 200, f"Route {route} should return 200, got {resp.status_code}"
             content_type = resp.headers.get("Content-Type", "")
             assert "text/html" in content_type, f"Route {route} should return HTML"
-            # The SPA HTML should contain the root div and a script tag
             assert "root" in resp.text, f"Route {route} should serve the SPA HTML"

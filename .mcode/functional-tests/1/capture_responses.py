@@ -7,7 +7,6 @@ import uuid
 import json
 import requests
 import sys
-import time
 
 BASE_URL = "http://localhost:8080"
 NS = f"ftrun_{uuid.uuid4().hex[:8]}"
@@ -39,9 +38,13 @@ def capture():
         "password": password,
     }
     resp = requests.post(f"{BASE_URL}/api/v1/auth/register", json=payload, timeout=10)
+    if resp.status_code not in (200, 201):
+        raise RuntimeError(f"Registration failed with status {resp.status_code}: {resp.text}")
     register_body = resp.json()
     register_data = extract_data(register_body)
     token = register_data.get("token", "")
+    if not token:
+        raise RuntimeError(f"Registration succeeded but no token returned: {register_body}")
     results["test_register_success"] = {
         "status": resp.status_code,
         "body": resp.text,
