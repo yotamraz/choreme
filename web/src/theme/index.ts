@@ -5,7 +5,7 @@ const theme = createTheme({
     primary: { main: '#2196F3' },
     secondary: { main: '#4CAF50' },
     error: { main: '#F44336' },
-    warning: { main: '#FF9800' },  // Maps Vuetify's accent (#FF9800) here
+    warning: { main: '#FFC107' },
     info: { main: '#03A9F4' },
     success: { main: '#4CAF50' },
     background: { default: '#FAFAFA', paper: '#FFFFFF' },

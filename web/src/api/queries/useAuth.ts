@@ -82,24 +82,23 @@ export function useLogoutMutation() {
 }
 
 export function useCurrentUser() {
-  const { setUser, clearUser } = useAuthStore.getState();
   const token = localStorage.getItem('auth_token');
 
   return useQuery({
     queryKey: ['currentUser'],
     queryFn: async () => {
-      const user = await apiFetch<User>('/users/me');
-      setUser(user);
-      return user;
+      try {
+        const user = await apiFetch<User>('/users/me');
+        useAuthStore.getState().setUser(user);
+        return user;
+      } catch (error) {
+        useAuthStore.getState().clearUser();
+        localStorage.removeItem('auth_token');
+        throw error;
+      }
     },
     enabled: !!token,
     retry: false,
     staleTime: 5 * 60 * 1000,
-    meta: {
-      onError: () => {
-        clearUser();
-        localStorage.removeItem('auth_token');
-      },
-    },
   });
 }

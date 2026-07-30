@@ -130,7 +130,7 @@ export default function AppLayout() {
           </Typography>
           {user && (
             <Typography variant="body2" sx={{ mr: 1 }}>
-              {user.name}
+              {user.name} ({user.role})
             </Typography>
           )}
           <IconButton color="inherit" onClick={handleLogout} aria-label="logout">
