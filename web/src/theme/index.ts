@@ -47,4 +47,6 @@ const theme = createTheme({
   },
 });
 
+export const accentColor = '#FF9800';
+
 export default theme;

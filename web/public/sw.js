@@ -4,20 +4,7 @@ const API_CACHE_NAME = 'choreme-api-v1.0.0';
 // Static assets to cache
 const STATIC_ASSETS = [
   '/',
-  '/static/js/bundle.js',
-  '/static/css/main.css',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
-];
-
-// API endpoints to cache
-const API_ENDPOINTS = [
-  '/api/v1/assignments',
-  '/api/v1/chores',
-  '/api/v1/rewards',
-  '/api/v1/ledger',
-  '/api/v1/users/me'
+  '/manifest.json'
 ];
 
 // Install event - cache static assets
