@@ -9,8 +9,13 @@ import LoginPage from './LoginPage';
 import { useAuthStore } from '@/stores/authStore';
 import type { User } from '@/types';
 
-// Mock fetch globally
-const mockFetch = vi.fn();
+// Mock fetch globally — health endpoint always returns empty JSON
+const mockFetch = vi.fn((url: string) => {
+  if (typeof url === 'string' && url === '/health') {
+    return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+  }
+  return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+});
 vi.stubGlobal('fetch', mockFetch);
 
 const theme = createTheme();
@@ -52,8 +57,14 @@ function renderLoginPage() {
 
 describe('LoginPage', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: null, loading: false, error: null });
+    useAuthStore.setState({ user: null });
     mockFetch.mockReset();
+    mockFetch.mockImplementation((url: string) => {
+      if (typeof url === 'string' && url === '/health') {
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+      }
+      return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+    });
     localStorage.clear();
   });
 
@@ -93,7 +104,7 @@ describe('LoginPage', () => {
     await user.click(submitButton);
 
     expect(screen.getByText('Email is required')).toBeInTheDocument();
-    expect(mockFetch).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalledWith('/api/v1/auth/login', expect.anything());
   });
 
   it('shows validation error when password is empty on submit', async () => {
@@ -107,7 +118,7 @@ describe('LoginPage', () => {
     await user.click(submitButton);
 
     expect(screen.getByText('Password is required')).toBeInTheDocument();
-    expect(mockFetch).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalledWith('/api/v1/auth/login', expect.anything());
   });
 
   it('shows validation errors for both fields when submitting empty form', async () => {
@@ -119,15 +130,14 @@ describe('LoginPage', () => {
 
     expect(screen.getByText('Email is required')).toBeInTheDocument();
     expect(screen.getByText('Password is required')).toBeInTheDocument();
-    expect(mockFetch).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalledWith('/api/v1/auth/login', expect.anything());
   });
 
   it('calls the login API on valid submit', async () => {
     const testUser = createTestUser();
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({ token: 'test-token', user: testUser }),
+    mockFetch.mockImplementation((url: string) => {
+      if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) });
     });
 
     const user = userEvent.setup();
@@ -155,10 +165,9 @@ describe('LoginPage', () => {
 
   it('stores the token in localStorage on successful login', async () => {
     const testUser = createTestUser();
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({ token: 'test-token', user: testUser }),
+    mockFetch.mockImplementation((url: string) => {
+      if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) });
     });
 
     const user = userEvent.setup();
@@ -175,10 +184,9 @@ describe('LoginPage', () => {
 
   it('sets user in auth store on successful login', async () => {
     const testUser = createTestUser();
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({ token: 'test-token', user: testUser }),
+    mockFetch.mockImplementation((url: string) => {
+      if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) });
     });
 
     const user = userEvent.setup();
@@ -194,10 +202,9 @@ describe('LoginPage', () => {
   });
 
   it('displays API error messages', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: false,
-      status: 401,
-      json: async () => ({ error: 'Invalid credentials' }),
+    mockFetch.mockImplementation((url: string) => {
+      if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
+      return Promise.resolve({ ok: false, status: 401, json: async () => ({ error: 'Invalid credentials' }) });
     });
 
     // The fetchClient redirects on 401 and throws. We need to prevent the
@@ -223,13 +230,12 @@ describe('LoginPage', () => {
   });
 
   it('shows loading state during submission', async () => {
-    // Create a fetch that never resolves immediately so we can check the pending state
     let resolveFetch!: (value: unknown) => void;
-    mockFetch.mockReturnValueOnce(
-      new Promise((resolve) => {
-        resolveFetch = resolve;
-      }),
-    );
+    const pendingPromise = new Promise((resolve) => { resolveFetch = resolve; });
+    mockFetch.mockImplementation((url: string) => {
+      if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
+      return pendingPromise;
+    });
 
     const user = userEvent.setup();
     renderLoginPage();

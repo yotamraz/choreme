@@ -20,8 +20,6 @@ import { useRegisterMutation } from '@/api/queries/useAuth';
 export default function RegisterPage() {
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore(selectIsAuthenticated);
-  const authError = useAuthStore((s) => s.error);
-  const setError = useAuthStore((s) => s.setError);
 
   const registerMutation = useRegisterMutation();
 
@@ -50,7 +48,7 @@ export default function RegisterPage() {
     setEmailError('');
     setPasswordError('');
     setHouseholdNameError('');
-    setError(null);
+    registerMutation.reset();
 
     // Validate
     let hasError = false;
@@ -64,6 +62,9 @@ export default function RegisterPage() {
     }
     if (!password) {
       setPasswordError('Password is required');
+      hasError = true;
+    } else if (password.length < 6) {
+      setPasswordError('Password must be at least 6 characters');
       hasError = true;
     }
     if (!householdName.trim()) {
@@ -153,13 +154,13 @@ export default function RegisterPage() {
                 sx={{ mt: 2 }}
               />
 
-              {authError && (
+              {registerMutation.error && (
                 <Alert
                   severity="error"
                   sx={{ mt: 2 }}
-                  onClose={() => setError(null)}
+                  onClose={() => registerMutation.reset()}
                 >
-                  {authError}
+                  {registerMutation.error.message}
                 </Alert>
               )}
 

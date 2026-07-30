@@ -24,10 +24,9 @@ import { useLoginMutation } from '@/api/queries/useAuth';
 export default function LoginPage() {
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore(selectIsAuthenticated);
-  const authError = useAuthStore((s) => s.error);
-  const setError = useAuthStore((s) => s.setError);
 
   const loginMutation = useLoginMutation();
+  const [backendVersion, setBackendVersion] = useState('');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,13 +41,23 @@ export default function LoginPage() {
     }
   }, [isAuthenticated, navigate]);
 
+  // Fetch backend version
+  useEffect(() => {
+    fetch('/health')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.version) setBackendVersion(data.version);
+      })
+      .catch(() => {});
+  }, []);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     // Reset field-level errors
     setEmailError('');
     setPasswordError('');
-    setError(null);
+    loginMutation.reset();
 
     // Validate
     let hasError = false;
@@ -131,13 +140,13 @@ export default function LoginPage() {
                 }}
               />
 
-              {authError && (
+              {loginMutation.error && (
                 <Alert
                   severity="error"
                   sx={{ mt: 2 }}
-                  onClose={() => setError(null)}
+                  onClose={() => loginMutation.reset()}
                 >
-                  {authError}
+                  {loginMutation.error.message}
                 </Alert>
               )}
 
@@ -174,7 +183,7 @@ export default function LoginPage() {
           color="text.secondary"
           sx={{ display: 'block', textAlign: 'center', mt: 2 }}
         >
-          ChoreMe v2.0.0
+          ChoreMe v2.0.0{backendVersion && backendVersion !== '2.0.0' ? ` (Backend: v${backendVersion})` : ''}
         </Typography>
       </Box>
     </Container>

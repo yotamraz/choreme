@@ -3,12 +3,12 @@ import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import CircularProgress from '@mui/material/CircularProgress';
-import Box from '@mui/material/Box';
 import theme from './theme';
 import ProtectedRoute from './components/ProtectedRoute';
 import RoleGate from './components/RoleGate';
 import AppLayout from './components/AppLayout';
+import LoadingFallback from './components/LoadingFallback';
+import { useCurrentUser } from './api/queries/useAuth';
 
 // Lazy load pages
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -21,13 +21,9 @@ const RewardsPage = lazy(() => import('./pages/RewardsPage'));
 const UsersPage = lazy(() => import('./pages/UsersPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 
-// Loading fallback
-function LoadingFallback() {
-  return (
-    <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
-      <CircularProgress />
-    </Box>
-  );
+function SessionRestorer() {
+  useCurrentUser();
+  return null;
 }
 
 const queryClient = new QueryClient({
@@ -138,6 +134,7 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <SessionRestorer />
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <RouterProvider router={router} />

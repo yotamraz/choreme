@@ -3,13 +3,12 @@ import { apiFetch } from '../fetchClient';
 import { useAuthStore } from '@/stores/authStore';
 import type { AuthResponse, LoginRequest, RegisterRequest, User } from '@/types';
 
-export function useLoginMutation() {
+function useAuthMutation<T>(endpoint: string) {
   const queryClient = useQueryClient();
-  const { setUser, setError, setLoading } = useAuthStore.getState();
 
   return useMutation({
-    mutationFn: async (data: LoginRequest) => {
-      const response = await apiFetch<AuthResponse>('/auth/login', {
+    mutationFn: async (data: T) => {
+      const response = await apiFetch<AuthResponse>(endpoint, {
         method: 'POST',
         body: JSON.stringify(data),
       });
@@ -18,53 +17,19 @@ export function useLoginMutation() {
       }
       return response;
     },
-    onMutate: () => {
-      setLoading(true);
-      setError(null);
-    },
     onSuccess: (data) => {
-      setUser(data.user);
+      useAuthStore.getState().setUser(data.user);
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
-    },
-    onError: (error: Error) => {
-      setError(error.message || 'Login failed');
-    },
-    onSettled: () => {
-      setLoading(false);
     },
   });
 }
 
-export function useRegisterMutation() {
-  const queryClient = useQueryClient();
-  const { setUser, setError, setLoading } = useAuthStore.getState();
+export function useLoginMutation() {
+  return useAuthMutation<LoginRequest>('/auth/login');
+}
 
-  return useMutation({
-    mutationFn: async (data: RegisterRequest) => {
-      const response = await apiFetch<AuthResponse>('/auth/register', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
-      if (response.token) {
-        localStorage.setItem('auth_token', response.token);
-      }
-      return response;
-    },
-    onMutate: () => {
-      setLoading(true);
-      setError(null);
-    },
-    onSuccess: (data) => {
-      setUser(data.user);
-      queryClient.invalidateQueries({ queryKey: ['currentUser'] });
-    },
-    onError: (error: Error) => {
-      setError(error.message || 'Registration failed');
-    },
-    onSettled: () => {
-      setLoading(false);
-    },
-  });
+export function useRegisterMutation() {
+  return useAuthMutation<RegisterRequest>('/auth/register');
 }
 
 export function useLogoutMutation() {

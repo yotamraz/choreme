@@ -1,8 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 import { useAuthStore, selectIsAuthenticated } from '@/stores/authStore';
 import { useCurrentUser } from '@/api/queries/useAuth';
+import LoadingFallback from './LoadingFallback';
 
 export default function ProtectedRoute() {
   const isAuthenticated = useAuthStore(selectIsAuthenticated);
@@ -21,11 +20,7 @@ export default function ProtectedRoute() {
 
   // Token exists but query still in flight — show spinner
   if (isLoading) {
-    return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
-        <CircularProgress />
-      </Box>
-    );
+    return <LoadingFallback />;
   }
 
   // Token existed but query failed — redirect to login
@@ -34,9 +29,5 @@ export default function ProtectedRoute() {
   }
 
   // Fallback while store hydrates from successful query
-  return (
-    <Box display="flex" justifyContent="center" alignItems="center" minHeight="100vh">
-      <CircularProgress />
-    </Box>
-  );
+  return <LoadingFallback />;
 }

@@ -52,8 +52,9 @@ function renderRegisterPage() {
 
 describe('RegisterPage', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: null, loading: false, error: null });
+    useAuthStore.setState({ user: null });
     mockFetch.mockReset();
+    mockFetch.mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }));
     localStorage.clear();
   });
 

@@ -83,8 +83,14 @@ function renderWithRouter(initialEntries: string[] = ['/']) {
 
 describe('Auth Flow Integration', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: null, loading: false, error: null });
+    useAuthStore.setState({ user: null });
     mockFetch.mockReset();
+    mockFetch.mockImplementation((url: string) => {
+      if (typeof url === 'string' && url === '/health') {
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+      }
+      return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+    });
     localStorage.clear();
   });
 
@@ -108,11 +114,9 @@ describe('Auth Flow Integration', () => {
     it('logs in and navigates to the dashboard', async () => {
       const testUser = createTestUser();
 
-      // Mock the login API response
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({ token: 'test-token', user: testUser }),
+      mockFetch.mockImplementation((url: string) => {
+        if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ token: 'test-token', user: testUser }) });
       });
 
       const user = userEvent.setup();
@@ -128,6 +132,9 @@ describe('Auth Flow Integration', () => {
         expect(useAuthStore.getState().user).toEqual(testUser);
       });
 
+      // Token should be persisted to localStorage
+      expect(localStorage.getItem('auth_token')).toBe('test-token');
+
       // The dashboard page content should appear
       await waitFor(() => {
         expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
@@ -142,12 +149,9 @@ describe('Auth Flow Integration', () => {
       useAuthStore.getState().setUser(testUser);
       localStorage.setItem('auth_token', 'test-token');
 
-      // Mock the /users/me call that ProtectedRoute's useCurrentUser makes
-      // (it fires because there is a token in localStorage)
-      mockFetch.mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => testUser,
+      mockFetch.mockImplementation((url: string) => {
+        if (url === '/health') return Promise.resolve(new Response(JSON.stringify({})));
+        return Promise.resolve({ ok: true, status: 200, json: async () => testUser });
       });
 
       const user = userEvent.setup();

@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { useAuthStore, selectIsAuthenticated, selectIsAdmin, selectIsManager, selectIsWorker } from './authStore';
 import type { User } from '@/types';
 
-// Helper to create a test user
 function createUser(overrides: Partial<User> = {}): User {
   return {
     id: 1,
@@ -21,47 +20,28 @@ function createUser(overrides: Partial<User> = {}): User {
 
 describe('authStore', () => {
   beforeEach(() => {
-    // Reset store between tests
-    useAuthStore.setState({ user: null, loading: false, error: null });
+    useAuthStore.setState({ user: null });
   });
 
   it('has correct initial state', () => {
     const state = useAuthStore.getState();
     expect(state.user).toBeNull();
-    expect(state.loading).toBe(false);
-    expect(state.error).toBeNull();
   });
 
-  it('setUser sets the user and clears error', () => {
+  it('setUser sets the user', () => {
     const user = createUser();
     useAuthStore.getState().setUser(user);
     const state = useAuthStore.getState();
     expect(state.user).toEqual(user);
-    expect(state.error).toBeNull();
   });
 
-  it('clearUser resets user and error', () => {
+  it('clearUser resets user', () => {
     useAuthStore.getState().setUser(createUser());
-    useAuthStore.getState().setError('some error');
     useAuthStore.getState().clearUser();
     const state = useAuthStore.getState();
     expect(state.user).toBeNull();
-    expect(state.error).toBeNull();
   });
 
-  it('setLoading updates loading state', () => {
-    useAuthStore.getState().setLoading(true);
-    expect(useAuthStore.getState().loading).toBe(true);
-    useAuthStore.getState().setLoading(false);
-    expect(useAuthStore.getState().loading).toBe(false);
-  });
-
-  it('setError updates error state', () => {
-    useAuthStore.getState().setError('test error');
-    expect(useAuthStore.getState().error).toBe('test error');
-  });
-
-  // Selector tests
   describe('selectIsAuthenticated', () => {
     it('returns false when user is null', () => {
       expect(selectIsAuthenticated(useAuthStore.getState())).toBe(false);
