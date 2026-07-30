@@ -1,0 +1,1 @@
+import{j as e,B as o,T as r}from"./index-CGH9tXBQ.js";function t(){return e.jsxs(o,{children:[e.jsx(r,{variant:"h4",gutterBottom:!0,children:"Chores"}),e.jsx(r,{color:"text.secondary",children:"View and manage household chores."})]})}export{t as default};

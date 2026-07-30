@@ -1,1 +1,0 @@
-import{j as t,B as r,T as o}from"./index-CLoZJ_mS.js";function n(){return t.jsxs(r,{children:[t.jsx(o,{variant:"h4",gutterBottom:!0,children:"Account"}),t.jsx(o,{color:"text.secondary",children:"View your account balance and transaction history."})]})}export{n as default};

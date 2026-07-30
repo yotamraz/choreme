@@ -1,0 +1,1 @@
+import{j as e,B as s,T as r}from"./index-CGH9tXBQ.js";function o(){return e.jsxs(s,{children:[e.jsx(r,{variant:"h4",gutterBottom:!0,children:"Users"}),e.jsx(r,{color:"text.secondary",children:"Manage household members and their settings."})]})}export{o as default};

@@ -1,0 +1,1 @@
+import{j as r,B as e,T as o}from"./index-CGH9tXBQ.js";function a(){return r.jsxs(e,{children:[r.jsx(o,{variant:"h4",gutterBottom:!0,children:"Dashboard"}),r.jsx(o,{color:"text.secondary",children:"Welcome to ChoreMe"})]})}export{a as default};

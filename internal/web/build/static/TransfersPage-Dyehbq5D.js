@@ -1,0 +1,1 @@
+import{j as e,B as s,T as r}from"./index-CGH9tXBQ.js";function a(){return e.jsxs(s,{children:[e.jsx(r,{variant:"h4",gutterBottom:!0,children:"Transfers"}),e.jsx(r,{color:"text.secondary",children:"Manage transfer requests between household members."})]})}export{a as default};
